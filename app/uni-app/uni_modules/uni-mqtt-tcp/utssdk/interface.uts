@@ -1,0 +1,27 @@
+export type MQTTClientOptions = {
+  host: string
+  port: number
+  clientId?: string | null
+  username?: string | null
+  password?: string | null
+  subscribeTopic?: string | null
+  cleanSession?: boolean | null
+  keepAlive?: number | null
+  connectionTimeout?: number | null
+  autoReconnect?: boolean | null
+}
+
+export type MQTTPublishOptions = {
+  topic: string
+  payload: string
+  qos?: number | null
+  retained?: boolean | null
+}
+
+export declare function initMqtt(options: MQTTClientOptions): void
+export declare function connectMqtt(): boolean
+export declare function publishMqtt(options: MQTTPublishOptions): boolean
+export declare function disconnectMqtt(): void
+export declare function isMqttConnected(): boolean
+export declare function stopMqttEventLoop(): void
+export declare function onMqttEvent(callback: (raw: string) => void): void

@@ -1,0 +1,87 @@
+import { MQTTClientOptions, MQTTPublishOptions } from '../interface.uts'
+
+let currentOptions : MQTTClientOptions | null = null
+let mqttEventCallback : ((raw : string) => void) | null = null
+let eventTimer : number = -1
+
+export function initMqtt(options : MQTTClientOptions): void {
+  currentOptions = options
+}
+
+export function connectMqtt(): boolean {
+  if (currentOptions == null) {
+    return false
+  }
+
+  ensureEventLoop()
+
+  const savedClientId = currentOptions!.clientId
+  const clientId = savedClientId != null && savedClientId.length > 0
+    ? savedClientId
+    : `uniapp_${Date.now()}_${Math.floor(Math.random() * 10000)}`
+
+  MqttTcpNative.connect(
+    currentOptions!.host,
+    currentOptions!.port.toInt(),
+    clientId,
+    currentOptions!.username ?? '',
+    currentOptions!.password ?? '',
+    currentOptions!.subscribeTopic ?? '',
+    currentOptions!.cleanSession ?? true,
+    (currentOptions!.keepAlive ?? 60).toInt(),
+    (currentOptions!.connectionTimeout ?? 30).toInt(),
+    currentOptions!.autoReconnect ?? true
+  )
+
+  return true
+}
+
+export function publishMqtt(options : MQTTPublishOptions): boolean {
+  ensureEventLoop()
+  return MqttTcpNative.publish(
+    options.topic,
+    options.payload,
+    (options.qos ?? 1).toInt(),
+    options.retained ?? false
+  )
+}
+
+export function disconnectMqtt(): void {
+  MqttTcpNative.disconnect()
+}
+
+export function isMqttConnected(): boolean {
+  return MqttTcpNative.isConnected()
+}
+
+export function stopMqttEventLoop(): void {
+  if (eventTimer > -1) {
+    clearInterval(eventTimer)
+    eventTimer = -1
+  }
+}
+
+@UTSJS.keepAlive
+export function onMqttEvent(callback : (raw : string) => void): void {
+  mqttEventCallback = callback
+  ensureEventLoop()
+}
+
+function ensureEventLoop(): void {
+  if (eventTimer > -1) {
+    return
+  }
+
+  eventTimer = setInterval(() => {
+    let raw = MqttTcpNative.pollEvent()
+    while (raw != null && raw.length > 0) {
+      if (mqttEventCallback != null) {
+        mqttEventCallback!(raw)
+      } else {
+        console.log(raw)
+      }
+
+      raw = MqttTcpNative.pollEvent()
+    }
+  }, 300)
+}

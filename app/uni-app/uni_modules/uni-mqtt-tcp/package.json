@@ -1,0 +1,9 @@
+{
+  "id": "uni-mqtt-tcp",
+  "displayName": "Android TCP MQTT",
+  "version": "1.0.0",
+  "description": "uni-app Android TCP MQTT UTS plugin",
+  "uni_modules": {
+    "dependencies": []
+  }
+}

@@ -1,0 +1,23 @@
+# Keil MDK 编译产物
+firmware/**/MDK-ARM/Environment_Monitor/
+*.o
+*.axf
+*.lnp
+*.crf
+*.d
+*.dep
+*.map
+*.lst
+*.htm
+*.build_log.htm
+*.uvguix.*
+
+# uni-app / HBuilderX
+app/uni-app/unpackage/
+app/uni-app/.hbuilderx/
+node_modules/
+
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+*.log
