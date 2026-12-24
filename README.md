@@ -2,7 +2,7 @@
 
 四旋翼无人机按预设航线自主飞行，机载 STM32 终端采集温湿度、CO 浓度、空气质量与光照强度，经 4G 上传云平台，Android APP 实时显示曲线并在超标时告警。
 
-本科毕业设计 · 昭通学院 物联网工程 2026 届 · 第 19 届中国大学生计算机设计大赛国家级三等奖
+本科毕业设计 · 昭通学院 物联网工程 2026 届
 
 ## 实物与界面
 
@@ -71,16 +71,20 @@ TS832 5.8G 图传 → 地面接收端 → 现场画面
 └── docs/                     # 架构图与实拍
 ```
 
+主要代码就三个文件：
+
+- `firmware/stm32_terminal/Core/Src/main.c` — 采集调度、浓度换算、串口上报
+- `app/uni-app/utils/mqtt/sensor-parser.js` — 云端数据解析
+- `app/uni-app/pages/index/index.vue` — 界面、阈值判断与曲线绘制
+
 ## 编译与运行
 
 **固件**：Keil MDK5 打开 `firmware/stm32_terminal/MDK-ARM/Environment_Monitor.uvprojx`，编译后经 ST-Link 下载，串口 115200-8-N-1。引脚与时钟配置可用 STM32CubeMX 打开 `.ioc` 查看。
 
-**APP**：HBuilderX 打开 `app/uni-app`，填写 MQTT 服务器与主题后运行到 Android 真机。
-
-## 演示视频
-
-*待补充：整机起飞 → 手机端数据刷新 → 阈值报警*
+**APP**：HBuilderX 打开 `app/uni-app`，在连接配置里填入自己的 MQTT 服务器、端口与主题后运行到 Android 真机（代码中的主题与设备号已用 `YOUR_DEVICE_ID` 占位）。
 
 ## 作者
 
 李易 · 昭通学院 物理与信息工程学院 · 物联网工程 2026 届
+
+本项目获第 19 届中国大学生计算机设计大赛国家级三等奖、云南省级赛二等奖。
